@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Zip Code as Destiny</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,500;6..72,700&family=Public+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: investigative and sober, a case file rather than a pitch.
+   IDEA: an annotated city map where the Cuyahoga River is the line between two fates.
+   PICTURE: schematic Cleveland (lake, river, East/West Side) with neighborhood pins and three switchable layers.
+   COLOUR and TYPE: white or charcoal ground, harm red for the East Side, steel blue for the West Side contrast; Newsreader + Public Sans.
+   LAYOUT: finding and key figures, then map beside its case panel, then the three lenses, the cycle, method and sources. */
+:root{color-scheme:light dark;
+--bg:light-dark(#fbfbfa,#121417);--alt:light-dark(#f1f0ed,#171a1e);--card:light-dark(#fff,#1d2025);
+--ink:light-dark(#17191d,#ecebe7);--mut:light-dark(#585e68,#a0a7b0);--line:light-dark(#dcdad5,#2e323a);
+--land:light-dark(#eeede9,#1b1e23);--lake:light-dark(#d3e1ee,#1a2b3e);
+--red:light-dark(#b3261e,#ff6f61);--blue:light-dark(#1d5ea8,#7fb3f0)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Public Sans",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(28px,4vw,64px) max(5vw,16px)}
+.alt{background:var(--alt)}
+.in{max-width:1240px;margin:0 auto}
+h1,h2,h3{font-family:Newsreader,Georgia,serif;font-weight:700;line-height:1.05;text-wrap:balance;margin:0}
+h1{font-size:clamp(40px,6vw,52px)}
+h2{font-size:clamp(28px,3.5vw,34px);margin-bottom:8px}
+h3{font-size:22px;margin-bottom:6px}
+p{margin:0 0 12px}
+.mut{color:var(--mut)}
+.sm{font-size:14px}
+a{color:inherit}
+html{scroll-padding-top:72px;scroll-behavior:smooth}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+.scroll{overflow-x:auto;display:flex;gap:20px;white-space:nowrap;font-size:14px;margin-bottom:28px;padding-bottom:4px}
+.scroll a{flex:none;color:var(--mut);text-decoration:none;padding:6px 0}
+.scroll a:hover{color:var(--ink)}
+.top{padding-bottom:20px}
+.head{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:end}
+.dek{font-size:17px;max-width:62ch;margin:14px 0 0}
+.stats{display:grid;gap:14px}
+.stats div{border-top:2px solid var(--red);padding-top:8px}
+.stats b{display:block;font:700 34px/1 Newsreader,serif;color:var(--red)}
+.stats span{font-size:14px;color:var(--mut)}
+@media(max-width:760px){.head{grid-template-columns:minmax(0,1fr)}}
+button{font:inherit;color:inherit}
+button:focus-visible,a:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.seg,.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.seg button,.chips button,.tabs button{min-height:44px;padding:8px 16px;border:1px solid var(--line);background:var(--card);border-radius:999px;cursor:pointer;font-size:15px}
+.chips button{min-height:40px;padding:6px 12px;font-size:14px}
+.seg [aria-pressed=true],.chips [aria-pressed=true],.tabs [aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.mapwrap{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);gap:24px;align-items:start}
+@media(max-width:900px){.mapwrap{grid-template-columns:minmax(0,1fr)}}
+.map{position:relative;aspect-ratio:1000/640;border:1px solid var(--line);border-radius:6px;overflow:hidden;background:var(--land)}
+.map svg{position:absolute;inset:0;width:100%;height:100%;color:var(--red)}
+.lake{fill:var(--lake)}
+.river{fill:none;stroke:var(--lake);stroke-width:10;stroke-linejoin:round;stroke-linecap:round}
+.region{opacity:0;transition:opacity .4s}.region.w{fill:var(--blue)}.region.e{fill:var(--red)}
+.map[data-l=seg] .region{opacity:.14}
+.dt{fill:var(--mut)}
+.ring{fill:none;stroke:var(--red);stroke-width:2.5;stroke-dasharray:7 6}
+.lbl{position:absolute;font-size:14px;color:var(--mut);pointer-events:none;white-space:nowrap;font-style:italic}
+.lbl.big{font:600 22px Newsreader,serif;color:var(--ink);opacity:.6;font-style:normal}
+.pin{position:absolute;width:44px;height:44px;margin:-22px 0 0 -22px;padding:0;border:0;background:none;cursor:pointer;color:var(--red);display:grid;place-items:center}
+.pin.w{color:var(--blue)}
+.pin i{width:16px;height:16px;border-radius:50%;background:currentColor;box-shadow:0 0 0 3px var(--land)}
+.pin span{position:absolute;top:38px;left:50%;transform:translateX(-50%);font-size:14px;font-weight:700;color:var(--ink);white-space:nowrap;line-height:1.2;text-align:center;text-shadow:0 0 3px var(--land),0 0 3px var(--land),0 0 6px var(--land)}
+.pin small{display:block;font-weight:400;color:var(--mut)}
+.pin[aria-pressed=true] i{box-shadow:0 0 0 3px var(--land),0 0 0 6px currentColor}
+.pin[aria-pressed=true]::after{content:"";position:absolute;width:16px;height:16px;border-radius:50%;border:2px solid currentColor;animation:pulse 1.8s ease-out infinite}
+@keyframes pulse{to{transform:scale(3.4);opacity:0}}
+@media(prefers-reduced-motion:reduce){.pin[aria-pressed=true]::after{display:none}}
+@media(max-width:600px){.pin span,.lbl.hide{display:none}.lbl.big{font-size:16px}}
+.cap{margin:12px 0 4px;font-size:15px}
+.note{font-size:13px;color:var(--mut)}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:20px}
+.panel h3{font-size:30px}
+.panel h4{margin:16px 0 4px;font-size:14px;color:var(--red)}
+.tag{display:inline-block;font-size:13px;padding:2px 10px;border-radius:999px;border:1px solid var(--line);color:var(--mut);margin-bottom:8px}
+.theory{font-size:14px;border-top:1px solid var(--line);padding-top:10px;margin-top:14px;color:var(--mut)}
+.theory b{color:var(--ink)}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0}
+.lens{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px}
+.lens[hidden]{display:none}
+.card{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:20px}
+.card p:last-child{margin-bottom:0}
+.who{font-size:14px;color:var(--mut)}
+.lede{font-size:17px;max-width:70ch}
+.strip{grid-column:1/-1;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:16px;border-top:2px solid var(--ink);padding-top:14px}
+.strip b{display:block;font-family:Newsreader,serif;font-size:19px}
+.badge{font:600 13px "Public Sans",sans-serif;color:var(--red);border:1px solid var(--red);border-radius:999px;padding:2px 10px;vertical-align:middle;margin-left:8px}
+ul{margin:0;padding-left:20px}li{margin-bottom:6px}
+.cyc{list-style:none;padding:0;margin:20px 0 0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:32px}
+.cyc li{position:relative;margin:0}
+.cyc li:not(:last-child)::after{content:"→";position:absolute;right:-25px;top:50%;transform:translateY(-50%);color:var(--mut);font-size:22px}
+.cyc button{width:100%;height:100%;min-height:96px;text-align:left;padding:14px;border:1px solid var(--line);border-radius:6px;background:var(--card);cursor:pointer}
+.cyc b{display:block;font:700 19px/1.15 Newsreader,serif;margin-bottom:4px}
+.cyc span{font-size:14px;color:var(--mut)}
+.cyc [aria-expanded=true]{border-color:var(--red);box-shadow:inset 0 0 0 1px var(--red)}
+@media(max-width:760px){.cyc{grid-template-columns:minmax(0,1fr);gap:30px}.cyc li:not(:last-child)::after{content:"↓";right:auto;left:50%;top:auto;bottom:-29px;transform:none}}
+.cdet{margin-top:18px;max-width:75ch}
+.loop{margin-top:14px;font-size:15px;color:var(--red);font-weight:600}
+.meth{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:16px;margin:18px 0}
+details{border-top:1px solid var(--line);padding:12px 0}
+summary{cursor:pointer;font-weight:700;min-height:32px}
+.refs p{padding-left:2em;text-indent:-2em;font-size:15px}
+footer{font-size:13px;color:var(--mut)}
+</style>
+</head>
+<body>
+
+<header class="band top">
+<div class="in">
+  <nav class="scroll" aria-label="Sections"><a href="#map-sec">Map</a><a href="#lenses">Three lenses</a><a href="#cycle">Cycle of decline</a><a href="#method">Method &amp; sources</a></nav>
+  <div class="head">
+    <div>
+      <p class="mut sm">Cleveland, Ohio · the 2005–2010 foreclosure crisis</p>
+      <h1>Zip code as destiny</h1>
+      <p class="dek">Cleveland's foreclosure crisis was not a natural downturn. It followed lines that segregation had already drawn: Wall Street-backed lending targeted Black East Side neighborhoods, and a city response built on demolition kept them in decline.</p>
+    </div>
+    <div class="stats">
+      <div><b>44105</b><span>Slavic Village's zip code had one of the highest foreclosure counts in the U.S. in 2007</span></div>
+      <div><b>8,000+</b><span>homes demolished by the Cuyahoga Land Bank rather than rebuilt</span></div>
+    </div>
+  </div>
+</div>
+</header>
+
+<section class="band" id="map-sec" style="padding-top:8px">
+<div class="in mapwrap">
+  <div>
+    <div class="seg" id="layers" role="group" aria-label="Map layer">
+      <button data-l="fore">Lending &amp; foreclosure</button>
+      <button data-l="demo">Vacancy &amp; demolition</button>
+      <button data-l="seg">Segregation divide</button>
+    </div>
+    <div class="map" id="map">
+      <svg viewBox="0 0 1000 640" aria-hidden="true">
+        <defs><radialGradient id="glow"><stop offset="0" stop-color="currentColor" stop-opacity=".42"/><stop offset="1" stop-color="currentColor" stop-opacity="0"/></radialGradient></defs>
+        <path id="west" class="region w"/><path id="east" class="region e"/>
+        <path id="lake" class="lake"/>
+        <g id="rings"></g>
+        <polyline id="river" class="river"/>
+        <rect class="dt" x="500" y="233" width="11" height="11"/>
+      </svg>
+      <span class="lbl" style="left:13%;top:17%">Lake Erie</span>
+      <span class="lbl hide" style="left:52.6%;top:35%">Downtown</span>
+      <span class="lbl hide" style="left:38%;top:80%">Cuyahoga River →</span>
+      <span class="lbl big" style="left:4%;top:88%">West Side</span>
+      <span class="lbl big" style="right:4%;top:88%">East Side</span>
+      <div id="pins"></div>
+    </div>
+    <p class="cap" id="cap"></p>
+    <p class="note">Schematic map, not to scale. Points mark approximate neighborhood centers; shading and rings illustrate the cited findings, not measured values. Zip-level data layers come in the final version.</p>
+  </div>
+  <aside class="panel" aria-live="polite">
+    <div class="chips" id="chips"></div>
+    <span class="tag" id="pSide"></span>
+    <h3 id="pName"></h3>
+    <p id="pSum"></p>
+    <h4 id="pLayer"></h4>
+    <p id="pText"></p>
+    <p class="theory" id="pTheory"></p>
+  </aside>
+</div>
+</section>
+
+<section class="band alt" id="lenses">
+<div class="in">
+  <h2>Three lenses on one crisis</h2>
+  <p class="lede mut">Each lens answers a different question: why housing became a target, where the damage landed and stuck, and how people live inside it.</p>
+  <div class="tabs" id="tabs">
+    <button data-t="macro" aria-controls="macro">Macro: urban political economy</button>
+    <button data-t="meso" aria-controls="meso">Meso: neighborhood effects</button>
+    <button data-t="micro" aria-controls="micro">Micro: relational urbanism</button>
+  </div>
+
+  <div class="lens" id="macro">
+    <div class="card">
+      <h3>Financialization of housing</h3>
+      <p>Mortgages stopped being loans a bank held and became assets it sold. Bundled into mortgage-backed securities, a house turned into "liquid" capital for investors anywhere in the world (Gotham 2009). Lenders profited when they sold the loan, not when it was repaid, so whether a borrower could pay stopped mattering.</p>
+      <p><b>In Cleveland:</b> reverse redlining. Black borrowers were steered into subprime loans even when they qualified for safer ones (Rugh and Massey 2010).</p>
+      <p class="who">Actors: banks, mortgage brokers, investors buying the securities.</p>
+    </div>
+    <div class="card">
+      <h3>Urban growth machine</h3>
+      <p>Cities are steered by coalitions that profit from growth: lenders, developers and officials. In the lending boom, volume was the goal and growth was the story everyone told.</p>
+      <p><b>In Cleveland:</b> global investor capital flowed into local blocks, and federal deregulation let predatory lending run unchecked (Immergluck 2011). Everyone at the table was paid by the boom, so no one had a reason to stop it.</p>
+      <p class="who">Actors: lenders and brokers, city and state officials, federal regulators.</p>
+    </div>
+    <div class="strip">
+      <div><b>Who holds structural power</b><span class="sm">Lenders, investors and regulators, none of whom lived on the blocks they financed.</span></div>
+      <div><b>How capital is extracted</b><span class="sm">Fees, high interest and resold loans drained equity out of Black homeowners and into financial markets.</span></div>
+      <div><b>Profit over shelter</b><span class="sm">Exchange value (what a loan sells for) won out over use value (a home to live in).</span></div>
+    </div>
+  </div>
+
+  <div class="lens" id="meso" hidden>
+    <div class="card">
+      <h3>Segregation &amp; stratification</h3>
+      <p>Segregation sorts groups into neighborhoods with unequal access to schools, services and credit.</p>
+      <p><b>In Cleveland:</b> racial covenants, 1930s redlining and white flight concentrated Black residents on the East Side and cut them off from ordinary home loans for decades. Segregation was one of the strongest predictors of foreclosure across U.S. metros, even after accounting for credit (Rugh and Massey 2010), and subprime lending clustered in minority neighborhoods, especially in highly segregated cities (Hwang, Hankinson and Brown 2015).</p>
+    </div>
+    <div class="card">
+      <h3>Municipal disinvestment</h3>
+      <p>Cities distribute resources unevenly. Once a neighborhood starts to decline, the lack of investment makes the decline feed itself.</p>
+      <p><b>In Cleveland:</b> vacant and foreclosed homes lowered the value of the homes around them (Whitaker and Fitzpatrick 2013), shrinking the property tax base that funds schools, police and services. The city leaned on demolition, which Hackworth (2016) argues manages decline in Rust Belt Black neighborhoods rather than reversing it.</p>
+    </div>
+    <div class="card">
+      <h3>The spatial trap</h3>
+      <p>High-foreclosure neighborhoods became more segregated afterward (Hall, Crowder and Spring 2015), so the crisis was both a product of segregation and a cause of more of it.</p>
+      <p>Wealth, school quality, health and the ability to move all trace back to the zip code: living in 44105 rather than a West Side or suburban zip shaped residents' chances long after the crisis ended.</p>
+    </div>
+  </div>
+
+  <div class="lens" id="micro" hidden>
+    <div class="card">
+      <h3>Lived experience <span class="badge">In progress</span></h3>
+      <p>The final paper turns to the people who stayed: how tenants, homeowners, neighbors and organizers manage a block of empty houses together.</p>
+      <ul>
+        <li>How do residents cope with vacant houses next door: watching them, mowing empty lots, reporting dumping?</li>
+        <li>What informal safety nets formed among neighbors, churches and block clubs?</li>
+        <li>What stigma comes with a 44105 address, and how do residents push back on it?</li>
+        <li>How did community organizers fight foreclosures and predatory lenders?</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>Plan for this lens</h3>
+      <p><b>Method:</b> content analysis of local news coverage and resident accounts, plus an interview with someone connected to an East Side neighborhood, with signed informed consent.</p>
+      <p><b>Leads:</b> the East Side Organizing Project (ESOP), which confronted lenders during the crisis, and Slavic Village Development, the neighborhood's community development corporation.</p>
+    </div>
+  </div>
+</div>
+</section>
+
+<section class="band" id="cycle">
+<div class="in">
+  <h2>The cycle of decline</h2>
+  <p class="lede mut">The theories reinforce each other. Select a step.</p>
+  <ol class="cyc" id="cyc">
+    <li><button data-c="c1"><b>Historical segregation</b><span>Covenants, redlining, white flight</span></button></li>
+    <li><button data-c="c2"><b>Reverse redlining</b><span>Financialized predatory lending</span></button></li>
+    <li><button data-c="c3"><b>Foreclosure &amp; value collapse</b><span>Spillover, shrinking tax base</span></button></li>
+    <li><button data-c="c4"><b>Demolition &amp; resegregation</b><span>The spatial trap</span></button></li>
+  </ol>
+  <div class="cdet" id="c1"><p>Racial covenants, 1930s redlining and white flight concentrated Black Clevelanders east of the Cuyahoga and cut them off from ordinary credit for decades. That isolation is what made these neighborhoods a market lenders could target. <span class="mut">Rugh and Massey 2010.</span></p></div>
+  <div class="cdet" id="c2" hidden><p>Once mortgages could be sold off as securities, lenders profited at the sale, not at repayment. Credit-starved East Side neighborhoods were flooded with subprime loans, including to borrowers who qualified for safer ones. <span class="mut">Gotham 2009; Rugh and Massey 2010; Hwang, Hankinson and Brown 2015.</span></p></div>
+  <div class="cdet" id="c3" hidden><p>When the loans failed, foreclosures clustered on the same blocks. Vacant homes dragged down the value of neighbors who kept paying, and the shrinking tax base weakened schools and services, while federal policy left high-foreclosure neighborhoods to absorb the damage. <span class="mut">Whitaker and Fitzpatrick 2013; Immergluck 2011.</span></p></div>
+  <div class="cdet" id="c4" hidden><p>Instead of reinvesting, the Cuyahoga Land Bank demolished thousands of homes, managing decline rather than reversing it, and high-foreclosure neighborhoods became more segregated than before. <span class="mut">Hackworth 2016; Hall, Crowder and Spring 2015.</span></p></div>
+  <p class="loop">↻ Step 4 feeds step 1: deeper segregation sets the stage for the next round of extraction.</p>
+</div>
+</section>
+
+<section class="band alt" id="method">
+<div class="in">
+  <h2>Method &amp; sources</h2>
+  <p class="lede mut">Preliminary multimedia project for a Sociology of Housing course. How the evidence was gathered, and what is still to come.</p>
+  <div class="meth">
+    <div class="card"><h3>Spatial mapping</h3><p>Placing findings from the research on Cleveland's geography to compare neighborhoods on either side of the Cuyahoga River.</p></div>
+    <div class="card"><h3>Secondary data analysis</h3><p>Foreclosure and demolition figures from peer-reviewed studies and Cuyahoga Land Bank records, read through three theoretical lenses.</p></div>
+    <div class="card"><h3>Comparative case design</h3><p>Three hard-hit East Side neighborhoods (Slavic Village, Glenville, Mount Pleasant) against a West Side comparison (West Park).</p></div>
+    <div class="card"><h3>Next for the final version</h3><p>Plot foreclosure filings and demolitions by zip code from public property data, add street-level comparisons, and bring in the micro lens.</p></div>
+  </div>
+  <details open>
+    <summary>References (ASA)</summary>
+    <div class="refs">
+      <p>Gotham, Kevin Fox. 2009. "Creating Liquidity out of Spatial Fixity: The Secondary Circuit of Capital and the Subprime Mortgage Crisis." <i>International Journal of Urban and Regional Research</i> 33(2):355–71.</p>
+      <p>Hackworth, Jason. 2016. "Demolition as Urban Policy in the American Rust Belt." <i>Environment and Planning A</i> 48(11):2201–22.</p>
+      <p>Hall, Matthew, Kyle Crowder, and Amy Spring. 2015. "Neighborhood Foreclosures, Racial/Ethnic Transitions, and Residential Segregation." <i>American Sociological Review</i> 80(3):526–49.</p>
+      <p>Hwang, Jackelyn, Michael Hankinson, and Kreg Steven Brown. 2015. "Racial and Spatial Targeting: Segregation and Subprime Lending within and across Metropolitan Areas." <i>Social Forces</i> 93(3):1081–1108.</p>
+      <p>Immergluck, Dan. 2011. "The Local Wreckage of Global Capital: The Subprime Crisis, Federal Policy and High-Foreclosure Neighborhoods in the US." <i>International Journal of Urban and Regional Research</i> 35(1):130–46.</p>
+      <p>Rugh, Jacob S., and Douglas S. Massey. 2010. "Racial Segregation and the American Foreclosure Crisis." <i>American Sociological Review</i> 75(5):629–51.</p>
+      <p>Whitaker, Stephan, and Thomas J. Fitzpatrick IV. 2013. "Deconstructing Distressed-Property Spillovers: The Effects of Vacant, Tax-Delinquent, and Foreclosed Properties in Housing Submarkets." <i>Journal of Housing Economics</i> 22(2):79–91.</p>
+    </div>
+  </details>
+  <footer>Zip Code as Destiny · Sociology of Housing final project, work in progress · December 2026</footer>
+</div>
+</section>
+
+<script>
+{
+const N=[
+ {id:"sv",name:"Slavic Village",zip:"44105",side:"East Side",east:1,x:635,y:385,
+  sum:"Southeast of downtown, beside the river's industrial valley. A historically Czech and Polish neighborhood, and the epicenter of this project.",
+  fore:"In 2007, 44105 had one of the highest foreclosure counts of any zip code in the country. Rugh and Massey (2010) find segregation predicted where foreclosures hit, even after accounting for credit: the reverse-redlining pattern.",
+  demo:"Vacant and foreclosed houses lowered the value of homes around them, so neighbors who kept paying lost wealth too (Whitaker and Fitzpatrick 2013). The response was mostly demolition, which Hackworth (2016) argues manages decline instead of reversing it.",
+  seg:"Hall, Crowder and Spring (2015) find high-foreclosure neighborhoods became more segregated afterward. 44105 is the test case for how the crisis deepened the East Side divide.",
+  theory:"Financialization of housing · Segregation & stratification"},
+ {id:"gv",name:"Glenville",zip:"44108",side:"East Side",east:1,x:734,y:128,
+  sum:"Northeast side, near the lakefront. A Jewish neighborhood before World War II that became a center of Black Cleveland as covenants and white flight redrew the city.",
+  fore:"Decades of exclusion from ordinary credit made East Side neighborhoods an easy market for subprime lenders. Hwang, Hankinson and Brown (2015) find subprime lending concentrated in minority neighborhoods, especially in highly segregated metros.",
+  demo:"Falling property values meant falling property tax revenue, the money behind schools, police and city services, so services weakened in the places the crisis hit hardest.",
+  seg:"Cleveland is often described as split by the Cuyahoga: mostly Black neighborhoods to the east, mostly white ones on the far West Side. Glenville sits on the side that segregation made a target.",
+  theory:"Segregation & stratification · Municipal disinvestment"},
+ {id:"mp",name:"Mount Pleasant",zip:"44120",side:"East Side",east:1,x:801,y:404,
+  sum:"Far southeast side, toward the eastern suburbs. A majority-Black neighborhood where homeownership was supposed to build family wealth.",
+  fore:"Loans written here were sold to distant investors, turning Black homeownership into capital extracted from Black homeowners (Gotham 2009). Global money, local wreckage (Immergluck 2011).",
+  demo:"When homes went vacant, the losses spread to whole blocks and the city's tax base, and the cost landed on the residents who stayed.",
+  seg:"High-foreclosure neighborhoods saw racial turnover and deeper segregation afterward (Hall, Crowder and Spring 2015): the crisis was both a product of segregation and a cause of more.",
+  theory:"Urban growth machine · Financialization of housing"},
+ {id:"wp",name:"West Park",zip:"44111",side:"West Side · comparison",east:0,x:117,y:453,
+  sum:"Far West Side, near the airport. The comparison case: same city, same lending boom, the other side of the river.",
+  fore:"The crisis reached the West Side too, but foreclosures were far less concentrated here than in East Side zip codes like 44105.",
+  demo:"Fewer vacancies meant less of the spillover that drags down neighbors' values (Whitaker and Fitzpatrick 2013). Measuring that gap by zip code is the next step for the final version.",
+  seg:"Historically majority-white. The contrast that makes 'zip code as destiny' visible inside a single city.",
+  theory:"Comparison case for all four theories"}];
+const L={
+ fore:{name:"Lending & foreclosure",cap:"Subprime loans and foreclosures clustered east of the river, in the neighborhoods segregation had cut off from ordinary credit."},
+ demo:{name:"Vacancy & demolition",cap:"Rings mark the spillover idea: one vacant house pulls down the value of the homes around it, and the city answered with demolition."},
+ seg:{name:"Segregation divide",cap:"The Cuyahoga River as Cleveland's racial dividing line: the crisis landed on the side that redlining and white flight had already drawn."}};
+const $=id=>document.getElementById(id);
+const shore=[[0,292],[120,276],[250,284],[340,272],[400,258],[431,244],[500,222],[560,192],[620,150],[680,112],[760,70],[840,22],[880,0]];
+const river=[[431,244],[452,256],[470,250],[492,262],[488,282],[505,292],[522,286],[535,300],[528,318],[548,332],[566,352],[575,380],[582,410],[596,440],[606,470],[615,500],[628,530],[640,560],[660,600],[688,640]];
+const P=a=>a.map(p=>p.join(",")).join(" L");
+const mouth=5;
+$("lake").setAttribute("d","M0,0 L"+P(shore.slice().reverse())+" Z");
+$("west").setAttribute("d","M"+P(shore.slice(0,mouth+1))+" L"+P(river.slice(1))+" L0,640 Z");
+$("east").setAttribute("d","M"+P(shore.slice(mouth))+" L1000,0 L1000,640 L"+P(river.slice().reverse())+" Z");
+$("river").setAttribute("points",river.map(p=>p.join(",")).join(" "));
+$("pins").innerHTML=N.map(n=>`<button class="pin ${n.east?"e":"w"}" data-id="${n.id}" style="left:${n.x/10}%;top:${n.y/6.4}%" aria-label="${n.name}, ${n.zip}"><i></i><span>${n.name}<small>${n.zip}</small></span></button>`).join("");
+$("chips").innerHTML=N.map(n=>`<button data-id="${n.id}">${n.name}</button>`).join("");
+let cur="sv",lay="fore";
+const render=()=>{
+  const n=N.find(x=>x.id===cur);
+  document.querySelectorAll("[data-id]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.id===cur));
+  document.querySelectorAll("#layers button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.l===lay));
+  $("map").dataset.l=lay;
+  $("cap").textContent=L[lay].cap;
+  const E=N.filter(x=>x.east);
+  $("rings").innerHTML=lay==="fore"?E.map(x=>`<circle cx="${x.x}" cy="${x.y}" r="70" fill="url(#glow)"/>`).join("")
+    :lay==="demo"?E.map(x=>`<circle class="ring" cx="${x.x}" cy="${x.y}" r="52"/><circle class="ring" cx="${x.x}" cy="${x.y}" r="84" opacity=".45"/>`).join(""):"";
+  $("pSide").textContent=n.side+" · "+n.zip;
+  $("pName").textContent=n.name;
+  $("pSum").textContent=n.sum;
+  $("pLayer").textContent=L[lay].name;
+  $("pText").textContent=n[lay];
+  $("pTheory").innerHTML="<b>Theory:</b> ";
+  $("pTheory").append(n.theory);
+};
+const tab=t=>{
+  document.querySelectorAll("#tabs button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.t===t));
+  document.querySelectorAll(".lens").forEach(s=>s.hidden=s.id!==t);
+};
+const step=c=>{
+  document.querySelectorAll("#cyc button").forEach(b=>b.setAttribute("aria-expanded",b.dataset.c===c));
+  document.querySelectorAll(".cdet").forEach(d=>d.hidden=d.id!==c);
+};
+document.addEventListener("click",e=>{
+  const p=e.target.closest("[data-id]");if(p){cur=p.dataset.id;render();return}
+  const l=e.target.closest("#layers [data-l]");if(l){lay=l.dataset.l;render();return}
+  const t=e.target.closest("#tabs [data-t]");if(t){tab(t.dataset.t);return}
+  const c=e.target.closest("#cyc [data-c]");if(c)step(c.dataset.c);
+});
+render();tab("macro");step("c1");
+}
+</script>
+</body>
+</html>
